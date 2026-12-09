@@ -19,9 +19,10 @@ class SequenceDetector:
         Returns current sequence as a list.
         """
         now = time.monotonic() if now is None else now
+        if stable_sign and self.last_seen is not None and now - self.last_seen > self.timeout:
+            self.sequence.clear()   # previous signs are too old to be part of this combo
+            self.last_sign = None   # so the same sign coming back counts as a new sign
         if stable_sign and stable_sign != self.last_sign:
-            if self.last_seen is not None and now - self.last_seen > self.timeout:
-                self.sequence.clear()   # previous signs are too old to be part of this combo
             self.sequence.append(stable_sign)
             self.last_sign = stable_sign
         if stable_sign:
