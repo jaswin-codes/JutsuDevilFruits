@@ -65,6 +65,18 @@ def test_sequence_gap_equal_to_timeout_is_still_in_time():
     assert seq.update("Tora", now=2.0) == ["Ne", "Tora"]
 
 
+def test_sequence_expires_when_the_same_sign_returns_after_a_long_gap():
+    seq = SequenceDetector(timeout=2.0)
+    seq.update("Ushi", now=0.0)
+    assert seq.update("Ushi", now=10.0) == ["Ushi"]
+    # the stale first Ushi must not count toward a combo
+    assert seq.update("U", now=10.5) == ["Ushi", "U"]
+    seq = SequenceDetector(timeout=2.0)
+    seq.update("Ne", now=0.0)
+    seq.update("Tora", now=0.5)
+    assert seq.update("Tora", now=9.0) == ["Tora"]
+
+
 def test_sequence_reset_clears_state():
     seq = SequenceDetector()
     seq.update("Ne", now=0.0)
